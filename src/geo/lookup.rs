@@ -1,0 +1,23 @@
+use rkyv::Archived;
+
+use super::model::Country;
+use super::index::SpatialIndex;
+use super::polygon::point_in_ring;
+
+pub fn find_country<'a>(
+    lat: f32,
+    lon: f32,
+    index: &'a SpatialIndex,
+) -> Option<&'a Archived<Country>> {
+    let candidates = index.candidates(lat, lon);
+
+    for country in candidates {
+        for ring in country.polygons.iter() {
+            if point_in_ring(lat, lon, ring) {
+                return Some(country);
+            }
+        }
+    }
+
+    None
+}
